@@ -126,6 +126,50 @@ class Layout(unittest.TestCase):
             self.assertEqual([r.split(' | ')[0] for r in rows], ['| 5 Settle up', '| 12 Calls', '| 1 Opening'])
             self.assertIn('1. a list item', rows[2])
 
+    def test_notes_a_closing_line_is_general(self):
+        import subprocess
+        cases = {
+            'at 1:40 the message reads well.\nThe rest is fine.\n': [('6', 'the message reads well'), ('General', 'The rest is fine')],
+            'slide 5 drop it. Everything else looks good': [('5', 'drop it'), ('General', 'Everything else looks good')],
+            '12: the rest of the list is too long': [('12', 'the rest of the list is too long')],
+        }
+        for notes, want in cases.items():
+            with tempfile.TemporaryDirectory() as t:
+                d = pathlib.Path(t)
+                (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'slides': [
+                    {'title': 'A', 'n': 5}, {'title': 'B', 'n': 6}, {'title': 'C', 'n': 12}]}))
+                (d / 'timing.json').write_text(json.dumps({'5': 0, '6': 90, '12': 200}))
+                (d / 'n.txt').write_text(notes)
+                subprocess.run([sys.executable, str(SKILL / 'notes.py'), str(d), str(d / 'n.txt')], check=True,
+                               capture_output=True)
+                rows = [l.split(' | ') for l in (d / 'review-comments.md').read_text().splitlines()
+                        if l.startswith('| ') and '---' not in l][1:]
+                self.assertEqual([(r[0][2:].split(' ')[0], r[1]) for r in rows], want, notes)
+
+    def test_the_page_links_its_video_only_when_named(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            d = pathlib.Path(t)
+            slides = [{'title': 'Settle up', 'caption': 'Fewer payments.'}]
+            run = lambda: subprocess.run([sys.executable, str(SKILL / 'build.py'), str(d)], check=True,
+                                         capture_output=True, text=True).stdout
+            (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'slides': slides}))
+            out = json.loads(run().splitlines()[-1])
+            self.assertNotIn('class="video"', (d / 'publish/index.html').read_text())
+            self.assertEqual(out['files'], ['index.html'])
+            (d / 'review.mp4').write_bytes(b'not really a video')
+            (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'video': 'review.mp4', 'answer': 'message',
+                                                     'slides': slides}))
+            out = json.loads(run().splitlines()[-1])
+            page = (d / 'publish/index.html').read_text()
+            self.assertIn('<a href="review.mp4">', page)
+            self.assertIn('takes no comments', page)
+            self.assertIn('review.mp4', out['files'])
+            self.assertTrue((d / 'publish/review.mp4').exists())
+            (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'slides': slides}))
+            run()
+            self.assertFalse((d / 'publish/review.mp4').exists())
+
     def test_a_zoom_moves_rather_than_cut_a_line(self):
         header = {'text': 'Tally', 'x': 40, 'y': 20, 'w': 120, 'h': 40}
         view = [0, 40, 800, 450]                  # its top edge runs through the header

@@ -46,7 +46,9 @@ none of them. **A later round shows what changed** since the last deck, each wit
   line each, a picture of how it looks now, your recommendation.
 - **What still looks wrong**, as the slide's `note`, never tidied away: it is often the thing most worth a comment.
 - **New wording on screen**, quoted, and read as a user would read it.
-- **Where the built screen departs from what was agreed** before building, a line saying how and why.
+- **Where the built screen departs from what was agreed** before building, a line saying how and why, in the
+  product's terms, never who did it: "Settle up keeps the old list behind Show every debt, since a housemate checking
+  the arithmetic needs it", not "the builder kept the old list".
 - **A review finding that was declined** is a decision on its topic's slide, with both positions (the reviewer's
   and the builder's) and your recommendation. A finding declined quietly is one the owner never got to weigh.
   Findings that were fixed are already in the pictures, and no slide counts them.

@@ -70,14 +70,15 @@ among the slide's pictures. Two slides may not share a title, since numbers are 
 
 **Links.** `Deck(..., ticket_url='https://tracker.example/TAL-{n}', pr_url='…/{n}')` links tickets and PRs in any
 tracker; `repo='owner/name'` means GitHub. With none of them, the deck folder's git `origin` is used when it is on
-GitHub; otherwise the numbers show without links.
+GitHub; otherwise the numbers show without links. `tickets=` and `prs=` show what they are given: `tickets=[7]`
+shows "Ticket 7", `tickets=['007']` shows it as a tracker that pads numbers writes it.
 
 ### deck.json fields
 
 Every field but `title` is optional; a slide with no picture and no `html` is a text slide.
 
 ```json
-{ "title": "…", "subtitle": "…", "answer": "page", "status": "…", "links": { "pr": "https://…/{n}", "ticket": "https://…/{n}" },
+{ "title": "…", "subtitle": "…", "answer": "page", "status": "…", "video": "review.mp4", "links": { "pr": "https://…/{n}", "ticket": "https://…/{n}" },
   "slides": [
     { "section": "Settle up", "title": "Settle up asks for the fewest payments",
       "caption": "One plain line: the situation and what it shows.",
@@ -93,8 +94,11 @@ Every field but `title` is optional; a slide with no picture and no `html` is a 
   one; keep tables to about four columns). Large drawings belong in `mock/`, as pictures.
 - `say` is not used by the scripts beyond a length warning; the video's words are in `story.py`.
 - `answer` sets the page's how-to-answer sentence: `page` (the default) when it is published where comments can be
-  left on it, `message` when it is only a file, so the reader answers by slide number in a message. Set it with
-  `Deck(answer=…)`, or override it with `build.py --answer page|message`.
+  left on it, `message` anywhere else (a local file, a plain web server), so the reader answers by slide number in a
+  message. Set it with `Deck(answer=…)`, or override it with `build.py --answer page|message`.
+- `video` names the deck's video: a path from the deck folder (`Deck(video='review.mp4')`), copied into `publish/`
+  and listed with the files to publish, or a full address, linked as it is. The page links it under the title. A
+  path not there yet gives a warning and no link, so the page can go out before the video.
 - `status` is a line under the heading saying what the page is now ("Decisions of 5 Dec marked on their slides",
   "Replaced by the next deck"); `decided` puts the owner's answer in a green box on its slide. Both keep an old page
   true after a round of comments: `Deck(status=…)`, `slide(decided=…)`.
@@ -268,7 +272,8 @@ Appends a row to `<deck>/review-comments.md` for each part of the notes: a new r
 "slide 14.1", or "at 3:20" (a time in the video, mapped to its slide through `timing.json`), and at a line that
 begins with a slide number and ":", ")" or a dash ("12: …", "12b - …", "14.1) …", also "#12", "s12") or with a time
 ("3:20 …"). A line starting "12." is left alone, being usually a numbered list. Text before the first mention is a
-"General" row. A row already in the table is skipped, so running it twice on the same notes is safe. The Handling
+"General" row, and so is a sentence for everything not named ("The rest is fine.", "Everything else looks good."),
+wherever it comes, rather than joining the last slide's row. A row already in the table is skipped, so running it twice on the same notes is safe. The Handling
 column is left empty. The trigger words are English.
 
 ## transcribe.sh

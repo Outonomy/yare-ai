@@ -72,6 +72,6 @@ b(4, 'Second: ninety-six dollars split three ways leaves a spare cent. I propose
      'so the shares always add up.', list={'items': CALLS, 'hi': 1})
 b(4, 'Third: everyone starts with one share, and zero leaves a person out of that expense.',
   list={'items': CALLS, 'hi': 2})
-b(4, 'Answer on slide four of the deck, or comment on any slide.', list={'items': CALLS, 'hi': -1})
+b(4, 'Each call has its own slide in the deck, with the pictures behind it; answer it there.', list={'items': CALLS, 'hi': -1})
 
 s.save()

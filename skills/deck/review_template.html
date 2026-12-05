@@ -20,6 +20,7 @@ button:hover { border-color:var(--accent); }
 .top h1 { font-size:20px; margin:0; text-wrap:balance; }
 .top p { margin:0; color:var(--muted); font-size:14px; max-width:90ch; line-height:1.45; }
 .how { font-size:13.5px; }
+.video { margin:6px 0 0; font-size:14px; } .video a { color:var(--accent); font-weight:600; }
 .how code { font-family:var(--mono); font-size:12.5px; color:var(--fg); }
 .toc { font-size:13.5px; line-height:1.9; } .toc a { text-decoration:none; white-space:nowrap; }
 .toc i, h2 i { font-style:normal; font-family:var(--mono); font-size:11px; color:var(--muted); margin-left:4px; }
@@ -29,12 +30,13 @@ h2 { margin:0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; b
 figure { margin:0; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; scroll-margin-top:12px;
   border-top:1px solid var(--line); padding:12px 8px 0; border-radius:4px; transition:background .2s; }
 figure.text { grid-template-columns:minmax(0,1fr); }
-.shot { background:var(--stage); border-radius:6px; padding:6px; min-width:0; display:grid; gap:6px; }
+.shot { background:var(--stage); border-radius:6px; padding:6px; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
 .pic { position:relative; scroll-margin-top:12px; }
 .pic img { display:block; width:100%; height:auto; border-radius:3px; }
 .pcap { margin:4px 2px 2px; font-size:13px; color:var(--muted); }
-.tag { position:absolute; top:6px; left:6px; font-family:var(--mono); font-weight:600; font-size:13px; background:var(--fg); color:var(--bg); padding:1px 7px; border-radius:4px; }
-.html { background:#fbfbfa; color:#151a1d; font-size:15px; line-height:1.45; border-radius:3px; padding:16px; overflow-x:auto; }
+/* the tag sits above its picture, never on it: a drawing's top-left corner is often its title */
+.tag { display:inline-block; margin:0 0 4px 2px; font-family:var(--mono); font-weight:600; font-size:13px; background:var(--fg); color:var(--bg); padding:1px 7px; border-radius:4px; }
+.html { min-width:0; max-width:100%; background:#fbfbfa; color:#151a1d; font-size:15px; line-height:1.45; border-radius:3px; padding:16px; overflow-x:auto; }
 figcaption { min-width:0; position:sticky; top:calc(env(safe-area-inset-top,0px) + 12px); }
 figure.text figcaption { position:static; max-width:80ch; }
 .step { display:flex; gap:10px; align-items:center; font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:6px; flex-wrap:wrap; }
@@ -54,6 +56,7 @@ figcaption p { margin:0 0 8px; font-size:14px; line-height:1.45; }
   <h1>{{TITLE}}</h1>
   <p>{{SUBTITLE}}</p>
   <p class="how">{{COUNT}} slides. Each has a number; pictures and points inside one are lettered, so <code>14</code> or <code>14b</code> names it exactly. {{HOW}}</p>
+  {{VIDEO}}
   {{STATUS}}
   <nav class="toc" aria-label="Sections">{{TOC}}</nav>
 </header>

@@ -87,7 +87,8 @@ work's folder), else where the project file's *Decks* says (`.yare/project.md`),
 `<work folder>/<YYYY-MM-DD>-<topic>/deck/`, the work folder being *Work folder* or `.yare/work/`.
 
 **Scratch** (drawing scripts, contact sheets, checkouts, notes to split, a check you ran while reading back) goes
-in `<deck>/scratch/`, added to the deck folder's `.gitignore`, never in a system temporary folder, and is removed
+in `<deck>/scratch/`, added to the deck folder's `.gitignore`, never in a system temporary folder (the scripts'
+own short-lived files, removed as they finish, are the exception), and is removed
 when the review closes, after the last round, not when the page goes out. What a later round needs is kept in the
 deck folder: the script that takes the screenshots, so they are retaken the same way, and a run a slide cites.
 
@@ -117,6 +118,9 @@ uv run "${CLAUDE_SKILL_DIR}/video.py" <deck> --check     # builds the text finde
 uv run "${CLAUDE_SKILL_DIR}/video.py" <deck>
 ```
 
+Once it is made, add `video='review.mp4'` to `Deck(...)` in `deck.py`, rerun it and `build.py`: the page then links
+the video under its title and publishes it beside the page, so the owner has one thing to open, not two.
+
 ## Publishing, and where comments come from
 
 `build.py` writes `<deck>/publish/index.html` and its pictures; its last line lists the files to publish. The page
@@ -126,8 +130,9 @@ offline.
 - **With Claude's Artifacts:** publish every file the list names, at its listed path, and record the artifact's id
   with `build.py <deck> --published <id>`, so a later round republishes the same page. The owner comments on any
   slide or item in place. Tell them where it is and to say when they are done, not to send each comment.
-- **Without them:** build with `Deck(answer='message')`, so the page says it takes no comments, and say in one line
-  that it is a local file because Artifacts aren't available here, with its path. Comments come back in the
+- **Without them:** build with `Deck(answer='message')`, so the page says it takes no comments (true of a local file
+  and of a page on a plain web server alike), and say in one line that it is not published because Artifacts
+  aren't available here, with its path. Comments come back in the
   conversation, as typed notes or a voice note the bundled transcriber turns into text, each by slide number.
 
 Whatever the page or an opening slide says about answering must be true of how this deck was delivered. Then

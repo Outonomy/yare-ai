@@ -60,10 +60,13 @@ def link_templates(folder, repo=None, pr_url=None, ticket_url=None):
 
 
 class Deck:
-    def __init__(self, here, title, subtitle='', repo=None, pr_url=None, ticket_url=None, answer='page', status=''):
-        """answer: 'page' when the page is published where comments can be left on it, 'message' when it is only a
-        file the reader opens, so they answer by slide number in a message. status: a line shown at the top, for
-        what the page is now ("Decisions of 5 Dec marked on their slides", "Replaced by the next deck")."""
+    def __init__(self, here, title, subtitle='', repo=None, pr_url=None, ticket_url=None, answer='page', status='',
+                 video=None):
+        """answer: 'page' when the page is published where comments can be left on it, 'message' anywhere else (a
+        file, a plain web server), so they answer by slide number in a message. video: the deck's video, a file
+        path from the deck folder ('review.mp4', copied beside the page) or an address; the page links it under the
+        title. status: a line shown at the top, for what the page is now ("Decisions of 5 Dec marked on their
+        slides", "Replaced by the next deck")."""
         if answer not in ('page', 'message'):
             raise ValueError("answer is 'page' or 'message'")
         p = pathlib.Path(here).resolve()
@@ -72,6 +75,8 @@ class Deck:
                      'links': link_templates(self.dir, repo, pr_url, ticket_url), 'slides': []}
         if status:
             self.deck['status'] = status
+        if video:
+            self.deck['video'] = str(video)
 
     def slide(self, **k):
         if 'title' not in k:

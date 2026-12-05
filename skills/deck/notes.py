@@ -6,8 +6,9 @@
 A new row starts at each "slide 14", "slide 14b", "slide 14.1", or "at 3:20" (a time in the video, mapped to its
 slide through the timing.json video.py writes); and at a line that begins with a slide number and ":", ")", a dash
 ("12: …", "12b - …", "14.1) …", also "#12", "s12"), or with a time ("3:20 …"). A line starting "12." is left
-alone, since that is usually a numbered list. Text before the first mention is a "General" row. The Handling
-column is left blank, to fill in once each comment is understood. The trigger words are English.
+alone, since that is usually a numbered list. Text before the first mention is a "General" row, and so is a sentence
+for everything not named ("The rest is fine.", "Everything else looks good."), wherever it comes. The Handling column
+is left blank, to fill in once each comment is understood. The trigger words are English.
 """
 import json
 import pathlib
@@ -43,14 +44,21 @@ raw = re.sub(r'(?mi)^[ \t>*•-]*(\d{1,2}[:.]\d\d)\b', r'at \1', raw)
 raw = re.sub(r'(?mi)^[ \t>*•-]*(?:[#sp](\d+(?:\.\d+)?[a-z]?)\b\s*(?:[:)–—]|-(?=\s))?'
              r'|(\d+(?:\.\d+)?[a-z]?)\s*(?:[:)–—]|-(?=\s)))\s*', lambda m: f'slide {m.group(1) or m.group(2)} ', raw)
 text = re.sub(r'\s+', ' ', raw).strip()
+# A sentence that speaks for everything not named ("The rest is fine.", "Everything else looks good.") answers every
+# slide left without a comment, so it starts a General row instead of joining the last slide's.
+text = re.sub(r'(?i)(?:^|(?<=[.!?;] ))(?=(?:the rest(?! of th)|all the rest(?! of th)|everything else|all else|anything else|'
+              r'(?:in )?general(?:ly)?[:,])\b)', '\x00general ', text)
 clean = lambda c: re.sub(r'[\s,.;]*\b(and|also|then|so|okay|ok)[\s,.;]*$', '', c.strip(' ,.;:)-–—'), flags=re.I).strip(' ,.;:)-–—')
-pat = re.compile(r'\b(?:on |in )?slides? (\d+(?:\.\d+)?[a-z]?)\b|\bat (\d{1,2})[:.](\d\d)\b', re.I)
+pat = re.compile(r'\b(?:on |in )?slides? (\d+(?:\.\d+)?[a-z]?)\b|\bat (\d{1,2})[:.](\d\d)\b|\x00(general) ', re.I)
 rows, cur, last = [], 'General', 0
 for m in pat.finditer(text):
     chunk = clean(text[last:m.start()])
     if chunk:
         rows.append((cur, chunk))
-    cur = m.group(1) or at(m.group(2), m.group(3)) or f'at {m.group(2)}:{m.group(3)}'
+    if m.group(4):
+        cur = 'General'
+    else:
+        cur = m.group(1) or at(m.group(2), m.group(3)) or f'at {m.group(2)}:{m.group(3)}'
     last = m.end()
 tail = clean(text[last:])
 if tail:

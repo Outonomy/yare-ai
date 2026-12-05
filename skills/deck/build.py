@@ -25,6 +25,7 @@ import argparse
 import html
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -37,10 +38,10 @@ e = lambda t: html.escape(str(t), quote=True)
 LETTERS = 'abcdefghijklmnopqrstuvwxyz'
 MAX_W = 1600
 SAY_WORDS = 70
+VIDEO_TYPES = ('.mp4', '.webm', '.mov', '.m4v')
 HOW = {  # how to answer, by how the page reaches its reader
     'page': 'Comment right on a slide or a lettered item, or note the number in a message or a voice note.',
-    'message': 'This page is a file on your computer and takes no comments: answer in a message or a voice note, '
-               'by number.',
+    'message': 'This page takes no comments: answer in a message or a voice note, by number.',
 }
 
 
@@ -64,6 +65,12 @@ def number(slides, used=()):
         else:
             s['n'] = i
     return slides
+
+
+def span(ss):
+    """A section's slide numbers: "7" for one slide, "7–9" for several."""
+    a, b = ss[0]['n'], ss[-1]['n']
+    return f'{a}' if a == b else f'{a}–{b}'
 
 
 def items(s):
@@ -103,18 +110,19 @@ def links(s, deck):
     return ' '.join(out)
 
 
-def review(deck):
+def review(deck, video=None):
+    """The page. video: the address of the deck's video, linked under the title when given."""
     S = deck['slides']
     groups = []
     for s in S:
         if not groups or groups[-1][0] != s.get('section', ''):
             groups.append((s.get('section', ''), []))
         groups[-1][1].append(s)
-    toc = ' · '.join(f'<a href="#s{g[1][0]["n"]}">{e(g[0] or "Start")} <i>{g[1][0]["n"]}–{g[1][-1]["n"]}</i></a>'
+    toc = ' · '.join(f'<a href="#s{g[1][0]["n"]}">{e(g[0] or "Start")} <i>{span(g[1])}</i></a>'
                      for g in groups if len(groups) > 1)
     body = []
     for name, ss in groups:
-        body.append('<section class="group">' + (f'<h2>{e(name)}<i>{ss[0]["n"]}–{ss[-1]["n"]}</i></h2>' if name else ''))
+        body.append('<section class="group">' + (f'<h2>{e(name)}<i>{span(ss)}</i></h2>' if name else ''))
         for s in ss:
             n, it = s['n'], items(s)
             pics = [x for x in it if x[0] == 'pic']
@@ -139,6 +147,7 @@ def review(deck):
     tpl = (HERE / 'review_template.html').read_text()
     return (tpl.replace('{{TITLE}}', e(deck['title'])).replace('{{SUBTITLE}}', e(deck.get('subtitle', '')))
             .replace('{{COUNT}}', str(len(S))).replace('{{HOW}}', HOW[deck.get('answer', 'page')])
+            .replace('{{VIDEO}}', f'<p class="video"><a href="{e(video)}">Watch the narrated video</a></p>' if video else '')
             .replace('{{STATUS}}', f'<p class="status">{e(deck["status"])}</p>' if deck.get('status') else '')
             .replace('{{TOC}}', toc).replace('{{BODY}}', ''.join(body)))
 
@@ -227,14 +236,29 @@ def main():
     ensure_ignored(d, ['publish/'])
     out = d / 'publish'
     (out / 'p').mkdir(parents=True, exist_ok=True)
-    (out / 'index.html').write_text(review(deck), encoding='utf-8')
+    video, extra = deck.get('video'), []
+    if video and not re.match(r'[a-z][a-z0-9+.-]*://', video, re.I):   # a file beside the deck: published with the page
+        v = (d / video).resolve()
+        if v.is_file():
+            if not (out / v.name).exists() or (out / v.name).stat().st_size != v.stat().st_size \
+                    or (out / v.name).stat().st_mtime < v.stat().st_mtime:
+                shutil.copy2(v, out / v.name)
+            video, extra = v.name, [v.name]
+        else:
+            print(f'warning: the video {video} is not there yet; the page has no link to it until a build finds it',
+                  file=sys.stderr)
+            video = None
+    (out / 'index.html').write_text(review(deck, video), encoding='utf-8')
     resize = resizer()
     if not resize and any(w > MAX_W for w in widths.values()):
         print(f'warning: no Pillow, sips or ffmpeg to resize with; pictures wider than {MAX_W} px are published at full size',
               file=sys.stderr)
     for src, name in pics:
         fit(d / src, out / name, widths[src], resize)
-    files = ['index.html'] + [name for _, name in pics]
+    files = ['index.html'] + extra + [name for _, name in pics]
+    for old in out.iterdir():   # a video the deck no longer names
+        if old.is_file() and old.suffix.lower() in VIDEO_TYPES and old.name not in files:
+            old.unlink()
     for old in (out / 'p').iterdir():   # pictures of slides since renumbered or removed
         if f'p/{old.name}' not in files:
             old.unlink() if old.is_file() else shutil.rmtree(old)

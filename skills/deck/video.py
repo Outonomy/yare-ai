@@ -262,7 +262,7 @@ def validate(b, base, find, P):
         items = b['list'].get('items') if isinstance(b['list'], dict) else None
         if not items or not all(isinstance(i, (list, tuple)) and len(i) == 2 for i in items):
             P.error(f"{at}: list needs {{'items': [[key, text], ...]}}"); return False
-        if sum(52 * max(1, -(-len(t) // 80)) + 34 for _, t in items) > H - 60:
+        if sum(item_height(k, t) for k, t in items) > H - 60:
             P.note(f'{at}: the list is taller than the frame; shorten it or split it over two beats')
         return ok
     if 'title' in b:
@@ -350,7 +350,7 @@ def state(b, base, find, P):
         return st
     if 'list' in b:
         items, hi = b['list']['items'], b['list'].get('hi', -1)
-        heights = [52 * max(1, -(-len(t) // 80)) + 34 for _, t in items]
+        heights = [item_height(k, t) for k, t in items]
         y = (H - sum(heights)) / 2
         for i, ((k, t), h) in enumerate(zip(items, heights)):
             st['items'][f'i{i}'] = {'key': k, 'text': t, 'y': y, 'alpha': 1 if hi in (-1, i) else .32}
@@ -415,13 +415,29 @@ def state(b, base, find, P):
         iw, ih = image_size(pic)
         view = region(zs[i], iw, ih, box[2] / box[3], b.get('margin', 50)) if z else [0, 0, iw, ih]
         if z:
-            view = uncut(view, zs[i], find.lines(pic), ih)
-            for l in cut_lines(view, find.lines(pic)):
-                edge = 'top' if l['y'] < view[1] else 'bottom'
-                if view[1] <= l['y'] and l['y'] + l['h'] <= view[1] + view[3]:
-                    edge = 'left' if l['x'] < view[0] else 'right'
-                P.note(f"{at}: the zoom cuts the line {l['text']!r} through at the {edge} of {pic.name}; "
-                       'change the margin, or zoom on a list or a box that holds it or leaves it out')
+            lines = find.lines(pic)
+            pspec = (b['zooms'][i] if i < len(b['zooms']) else b['zooms'][0]) if 'zooms' in b else b['zoom']
+            for t in targets(pspec):   # a panel zoom: what lies outside the panel (a dimmed backdrop) is not read
+                if isinstance(t, dict) and 'panel' in t:
+                    try:
+                        q = find.box(pic, t)
+                    except NotFound:
+                        continue
+                    lines = [l for l in lines if q[0] <= l['x'] + l['w'] / 2 <= q[0] + q[2]
+                             and q[1] <= l['y'] + l['h'] / 2 <= q[1] + q[3]]
+            view = uncut(view, zs[i], lines, ih)
+            subject, other = [], []
+            for l in cut_lines(view, lines):   # a cut line in the rows the zoom is about reads wrong on screen
+                inrows = zs[i][1] - 2 <= l['y'] + l['h'] / 2 <= zs[i][1] + zs[i][3] + 2
+                (subject if inrows else other).append(l)
+            for l in subject:
+                edge = 'left' if l['x'] < view[0] else 'right' if l['x'] + l['w'] > view[0] + view[2] else 'edge'
+                P.error(f"{at}: the zoom shows {l['text']!r}, a line it is about, cut at the {edge} of the frame "
+                        f'({pic.name}); zoom on a box that holds the whole line, or mark it instead')
+            if other:
+                names = ', '.join(repr(l['text']) for l in other[:3]) + (f' and {len(other) - 3} more' if len(other) > 3 else '')
+                P.note(f'{at}: the zoom cuts {len(other)} line(s) of {pic.name} at its edge: {names}; '
+                       'change the margin, or zoom on a box that holds them or leaves them out')
         key = str(pic) if str(pic) not in seen else f'{pic}#{i}'    # one picture twice in a pair is two layers
         seen[str(pic)] = True
         st['layers'][key] = {'src': pic.as_uri(), 'path': str(pic), 'iw': iw, 'ih': ih, 'rect': fit(view[2], view[3], box),
@@ -462,6 +478,13 @@ def state(b, base, find, P):
         st['marks'][f"{b['_i']}-{j}"] = [x0, y0, x1 - x0, y1 - y0]
     return st
 
+
+def item_height(key, text):
+    """The height a list item takes on the stage (stage.html's .item: 44 px type, line height 1.3, 1600 px wide),
+    with the space under it. The width a line holds is estimated on the safe side: at about 62 characters a line
+    with the key in front, a long item wraps sooner than this counts rather than later, so items never overlap."""
+    lines = max(1, -(-(len(str(key)) + 2 + len(str(text))) // 62))
+    return 58 * lines + 34
 
 def cut_lines(view, lines):
     """Text lines a view's edge cuts through: its top or bottom leaving 15-85% of a line's height in view, or its left
@@ -772,6 +795,15 @@ def main():
     beats = expand(spec)
     if not beats:
         P.error('story.json has no beats')
+    dj = deck / 'deck.json'
+    if dj.exists():   # the badge and chapters must name slides the page has, or a time in a note maps to no slide
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        from build import number
+        d = json.loads(dj.read_text())
+        have = [str(s['n']) for s in number(d['slides'], d.get('used', []))]
+        for n in sorted({str(b['slide']) for b in beats if b.get('slide') not in (None, '?')} - set(have)):
+            P.error(f'the story names slide {n}, which the page does not have (its slides: {", ".join(have)}); '
+                    'give each beat the number the page shows')
     if a.accept_pictures:
         changed = pinned(spec, deck, beats, P, accept=True)
         sf.write_text(json.dumps(spec, indent=1, ensure_ascii=False) + '\n')

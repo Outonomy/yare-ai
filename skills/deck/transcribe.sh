@@ -19,8 +19,8 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ -f "$in" ] || { echo "error: $in not found" >&2; exit 1; }
-command -v ffmpeg >/dev/null || { echo "error: ffmpeg not found on PATH. If it is installed, put its folder on PATH (setup's check.py shows where it is); if not, install ffmpeg (macOS: brew install ffmpeg)." >&2; exit 1; }
-command -v whisper-cli >/dev/null || { echo "error: whisper-cli not found on PATH. If it is installed, put its folder on PATH (setup's check.py shows where it is); if not, install whisper.cpp (macOS: brew install whisper-cpp)." >&2; exit 1; }
+command -v ffmpeg >/dev/null || { echo "error: ffmpeg not found on PATH. If it is installed, put its folder on PATH; if not, install ffmpeg (macOS: brew install ffmpeg)." >&2; exit 1; }
+command -v whisper-cli >/dev/null || { echo "error: whisper-cli not found on PATH. If it is installed, put its folder on PATH; if not, install whisper.cpp (macOS: brew install whisper-cpp)." >&2; exit 1; }
 if [ -z "$model" ]; then
   dir=${XDG_DATA_HOME:-$HOME/.local/share}/whisper
   model=$(ls "$dir"/ggml-*.bin 2>/dev/null | head -1 || true)

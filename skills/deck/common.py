@@ -31,8 +31,8 @@ def need(cmd):
     """The full path of a program on PATH, or Missing naming what to install."""
     p = shutil.which(cmd)
     if not p:
-        raise Missing(f'`{cmd}` not found on PATH. If it is installed, put its folder on PATH (setup\'s check.py '
-                      f'shows where it is); if not, install {INSTALL.get(cmd, cmd)}.')
+        raise Missing(f'`{cmd}` not found on PATH. If it is installed, put its folder on PATH; '
+                      f'if not, install {INSTALL.get(cmd, cmd)}.')
     return p
 
 

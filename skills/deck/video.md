@@ -62,9 +62,12 @@ A render takes minutes and loads the machine, so everything that can be checked 
    retaken since a pixel box was written for it. Fix them all, then render.
 3. **After the render, the framing.** Look at every sheet, `<work>/stills/sheet-<k>.jpg` (four stills at 960 px),
    beside `stills.md`'s spoken lines; a smaller tiling hides a cut header. The check catches cut text lines and
-   marks past an edge; only your eye catches a cut through something that isn't text (a header bar, a card's
+   marks past an edge: a line the zoom is about, cut at the frame's side, stops the render, and other cut lines
+   are one note a picture (a panel zoom ignores what is behind it, such as a dimmed backdrop). Only your eye catches a cut through something that isn't text (a header bar, a card's
    border), a mark on the wrong one of two equal texts, and a shot that doesn't show what its sentence is about.
-   Re-render only for what is wrong there.
+   Re-render only for what is wrong there. A wide drawing seldom gains from a zoom (it is already near the frame's
+   width, so the check turns the zoom into a mark); a mark, or a drawing of just that part, serves it better.
 
 The video is written to `<deck>/review.mp4`. If the project file's *Decks* names another place for videos, pass it
-with `--copy-to`. Give the owner the path, with the page.
+with `--copy-to`. Add `video='review.mp4'` to `Deck(...)` and rebuild the page, so it links the video under its
+title (`SKILL.md`).
