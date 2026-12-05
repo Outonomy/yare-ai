@@ -6,13 +6,13 @@
     {
       "name": "yare",
       "source": "./",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "The whole set: every skill below, setup, hi and bye, and the hooks for long sessions."
     },
     {
       "name": "yare-deck",
       "source": "./skills",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Review decks to comment on, with a narrated video on macOS: for finished work, a batch before it is built, or a design.",
       "strict": false,
       "skills": ["./deck", "./deck-demo", "./deck-groom", "./deck-design", "./setup"]
@@ -20,7 +20,7 @@
     {
       "name": "yare-review",
       "source": "./skills",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "An independent review of a change, or of a design before it is built, with an answer to every finding.",
       "strict": false,
       "skills": ["./review", "./setup"]
@@ -28,7 +28,7 @@
     {
       "name": "yare-coordinate",
       "source": "./skills",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "One stream of work run by a coordinating session: choices settled with you first, then builders, reviews and a hand-over in reading order.",
       "strict": false,
       "skills": ["./coordinate", "./setup"]
@@ -36,7 +36,7 @@
     {
       "name": "yare-talk",
       "source": "./skills",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Talking something through in short turns instead of being reported at, including answers meant to be read aloud.",
       "strict": false,
       "skills": ["./talk"]
@@ -44,7 +44,7 @@
     {
       "name": "yare-improve",
       "source": "./skills",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "A retrospective on the conversation, and a learning session that captures a process you teach as a skill or doc.",
       "strict": false,
       "skills": ["./improve", "./learn", "./setup"]

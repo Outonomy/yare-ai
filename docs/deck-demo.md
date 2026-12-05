@@ -5,8 +5,9 @@ wrong and the calls left for you.
 
 <img src="media/deck-demo.gif" width="560" alt="An animation in four cards from a sample demo deck on Tally, an expense-splitting app, each a slide's number and finding over a cropped screenshot: slide 2, the Amount field refusing 5 typed with a full stop; slide 3, Bin bags saved as 5.00 at the top of the list; slide 5, before the change, Paper towels saved split between nobody; slide 7, every row of the list starting with its date.">
 
-**See one:** [the sample demo deck](https://outonomy.github.io/yare-ai/decks/demo/): three changes to Tally, two
-questions and the merge, with its 3-minute video.
+[<img src="media/deck-demo-video.jpg" width="560" alt="A still from the sample demo deck's narrated video, with a play button: opens the 3:17 video.">](https://outonomy.github.io/yare-ai/decks/demo/review.mp4)
+
+[Watch the narrated video](https://outonomy.github.io/yare-ai/decks/demo/review.mp4) (3:17) · [Open the sample deck](https://outonomy.github.io/yare-ai/decks/demo/): three changes to Tally, two questions and the merge.
 
 ## When it's useful
 

@@ -97,8 +97,10 @@ Every field but `title` is optional; a slide with no picture and no `html` is a 
   left on it, `message` anywhere else (a local file, a plain web server), so the reader answers by slide number in a
   message. Set it with `Deck(answer=…)`, or override it with `build.py --answer page|message`.
 - `video` names the deck's video: a path from the deck folder (`Deck(video='review.mp4')`), copied into `publish/`
-  and listed with the files to publish, or a full address, linked as it is. The page links it under the title. A
-  path not there yet gives a warning and no link, so the page can go out before the video.
+  and listed with the files to publish, or a full address, used as it is. The page shows it under the title as a player (16:9, at most 720 px wide,
+  nothing loaded until it is played), with a plain link beneath for where the player doesn't play. The `.jpg` of the
+  same name beside a local video (`review.jpg`, which `video.py` writes from the first shot) becomes its poster and
+  is published too. A path not there yet gives a warning and no player, so the page can go out before the video.
 - `status` is a line under the heading saying what the page is now ("Decisions of 5 Dec marked on their slides",
   "Replaced by the next deck"); `decided` puts the owner's answer in a green box on its slide. Both keep an old page
   true after a round of comments: `Deck(status=…)`, `slide(decided=…)`.

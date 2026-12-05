@@ -13,10 +13,10 @@ The check lists every problem at once: missing or unreadable pictures, zoom and 
 find (with the closest text it did read), boxes outside their picture, pictures changed since their pixel boxes
 were written, missing tools. A render runs the same check first and starts only when it passes.
 
-Writes, in the deck folder: review.mp4 (a chapter per slide), timing.json (where each slide starts, for notes.py)
-and chapters.md. In the work folder: stills/, each beat's last frame, its spoken line (stills.md) and sheets of
-four stills (sheet-<k>.jpg), for checking the framing without watching; and the caches (narration by text,
-text-finder results by picture).
+Writes, in the deck folder: review.mp4 (a chapter per slide), review.jpg (its first shot, which the page shows
+before the video plays), timing.json (where each slide starts, for notes.py) and chapters.md. In the work folder:
+stills/, each beat's last frame, its spoken line (stills.md) and sheets of four stills (sheet-<k>.jpg), for
+checking the framing without watching; and the caches (narration by text, text-finder results by picture).
 
 Options:
   --work DIR          scratch folder (default <deck>/video-work); keep it between renders: only changed lines are
@@ -748,6 +748,9 @@ def render(a, spec, deck, beats, states, work):
                     '-i', str(meta), '-map_metadata', '2', '-map_chapters', '2', '-map', '0:v', '-map', '1:a',
                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-crf', '20', '-preset', 'medium',
                     '-c:a', 'aac', '-b:a', '128k', '-t', f'{t:.2f}', '-movflags', '+faststart', str(out)], check=True)
+    first = stills / 'beat-01.jpg'
+    if first.exists():   # the page's poster for the video: its first shot, beside it with the same name
+        shutil.copy2(first, out.with_suffix('.jpg'))
     timing = {}
     for s_, n_ in chapters:
         timing.setdefault(n_, round(s_, 2))

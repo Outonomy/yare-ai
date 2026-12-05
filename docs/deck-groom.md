@@ -5,8 +5,9 @@ order of work, so the build works from your answers.
 
 <img src="media/deck-groom.gif" width="560" alt="An animation in four cards from a sample grooming deck on Tally, an expense-splitting app, each a slide's number and finding over a cropped picture: slide 2, a sketch of Add expense refusing to save with nobody ticked; slide 6, a timeline comparing settling everything so far with settling up to 30 November; slide 8, the draft design deleting past rents against the proposal keeping them; slide 9, a notice with Undo straight after a delete.">
 
-**See one:** [the sample grooming deck](https://outonomy.github.io/yare-ai/decks/groom/): six Tally tickets, three
-ready and three with a call, seven decisions in all, with its 3-minute video.
+[<img src="media/deck-groom-video.jpg" width="560" alt="A still from the sample grooming deck's narrated video, with a play button: opens the 3:16 video.">](https://outonomy.github.io/yare-ai/decks/groom/review.mp4)
+
+[Watch the narrated video](https://outonomy.github.io/yare-ai/decks/groom/review.mp4) (3:16) · [Open the sample deck](https://outonomy.github.io/yare-ai/decks/groom/): six Tally tickets, three ready and three with a call.
 
 ## When it's useful
 

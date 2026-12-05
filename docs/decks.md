@@ -5,10 +5,12 @@ macOS, and your notes read back into one list.
 
 <img src="media/decks.gif" width="560" alt="An animation in four cards from a sample deck on Tally, an expense-splitting app. Slide 4, a question: the Amount field refusing 12,50 typed with a comma. Slide 8, a question: Settle up's list of who owes whom. A shot from the narrated video, with the new message in the Add expense dialog marked in yellow. Last, typed notes by slide number, and the list they became, one row per slide and a General row for the rest is fine.">
 
-**See one:** sample decks with their videos, for [finished work](https://outonomy.github.io/yare-ai/decks/demo/),
-[a batch of tickets](https://outonomy.github.io/yare-ai/decks/groom/) and
-[a design](https://outonomy.github.io/yare-ai/decks/design/). They are the pages as the skill built them, served as
-plain files: every slide, link and video works, and there is nowhere to comment.
+**Watch a sample.** Each is a narrated video of about three minutes, with the deck it walks through:
+
+[<img src="media/deck-demo-video.jpg" width="270" alt="Play the sample demo deck's narrated video, 3:17">](https://outonomy.github.io/yare-ai/decks/demo/review.mp4) [<img src="media/deck-groom-video.jpg" width="270" alt="Play the sample grooming deck's narrated video, 3:16">](https://outonomy.github.io/yare-ai/decks/groom/review.mp4) [<img src="media/deck-design-video.jpg" width="270" alt="Play the sample design deck's narrated video, 3:02">](https://outonomy.github.io/yare-ai/decks/design/review.mp4)
+
+Finished work: [video](https://outonomy.github.io/yare-ai/decks/demo/review.mp4), [deck](https://outonomy.github.io/yare-ai/decks/demo/). A batch of tickets: [video](https://outonomy.github.io/yare-ai/decks/groom/review.mp4),
+[deck](https://outonomy.github.io/yare-ai/decks/groom/). A design: [video](https://outonomy.github.io/yare-ai/decks/design/review.mp4), [deck](https://outonomy.github.io/yare-ai/decks/design/).
 
 ## When it's useful
 

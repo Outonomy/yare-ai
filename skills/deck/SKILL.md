@@ -118,8 +118,9 @@ uv run "${CLAUDE_SKILL_DIR}/video.py" <deck> --check     # builds the text finde
 uv run "${CLAUDE_SKILL_DIR}/video.py" <deck>
 ```
 
-Once it is made, add `video='review.mp4'` to `Deck(...)` in `deck.py`, rerun it and `build.py`: the page then links
-the video under its title and publishes it beside the page, so the owner has one thing to open, not two.
+Once it is made, add `video='review.mp4'` to `Deck(...)` in `deck.py`, rerun it and `build.py`: the page then shows
+the video as a player under its title and publishes it beside the page, so the owner has one thing to open, not
+two.
 
 ## Publishing, and where comments come from
 

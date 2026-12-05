@@ -162,13 +162,21 @@ class Layout(unittest.TestCase):
                                                      'slides': slides}))
             out = json.loads(run().splitlines()[-1])
             page = (d / 'publish/index.html').read_text()
+            self.assertIn('<video controls preload="none" src="review.mp4"', page)
             self.assertIn('<a href="review.mp4">', page)
+            self.assertNotIn('poster=', page)
             self.assertIn('takes no comments', page)
             self.assertIn('review.mp4', out['files'])
             self.assertTrue((d / 'publish/review.mp4').exists())
+            (d / 'review.jpg').write_bytes(b'a still')   # video.py's first shot, beside the video
+            out = json.loads(run().splitlines()[-1])
+            self.assertIn('poster="review.jpg"', (d / 'publish/index.html').read_text())
+            self.assertIn('review.jpg', out['files'])
             (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'slides': slides}))
             run()
             self.assertFalse((d / 'publish/review.mp4').exists())
+            self.assertFalse((d / 'publish/review.jpg').exists())
+            self.assertNotIn('<video', (d / 'publish/index.html').read_text())
 
     def test_a_zoom_moves_rather_than_cut_a_line(self):
         header = {'text': 'Tally', 'x': 40, 'y': 20, 'w': 120, 'h': 40}

@@ -5,8 +5,9 @@ decisions before code is written on it.
 
 <img src="media/deck-design.gif" width="560" alt="An animation in four cards from a sample design deck on Tally, an expense-splitting app, about recurring expenses, each a slide's number and finding over a cropped drawing: slide 3, the saved data with a new list of recurring expenses; slide 6, what Settle up shows once past rents are deleted; slide 7, months typed by hand and added again, counted twice; slide 8, changing a recurring expense in two steps, stop it and add a new one.">
 
-**See one:** [the sample design deck](https://outonomy.github.io/yare-ai/decks/design/): recurring expenses in
-Tally, three calls and whether to build it this way, with its 3-minute video.
+[<img src="media/deck-design-video.jpg" width="560" alt="A still from the sample design deck's narrated video, with a play button: opens the 3:02 video.">](https://outonomy.github.io/yare-ai/decks/design/review.mp4)
+
+[Watch the narrated video](https://outonomy.github.io/yare-ai/decks/design/review.mp4) (3:02) · [Open the sample deck](https://outonomy.github.io/yare-ai/decks/design/): recurring expenses in Tally, three calls and whether to build it this way.
 
 ## When it's useful
 

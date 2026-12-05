@@ -69,5 +69,5 @@ A render takes minutes and loads the machine, so everything that can be checked 
    width, so the check turns the zoom into a mark); a mark, or a drawing of just that part, serves it better.
 
 The video is written to `<deck>/review.mp4`. If the project file's *Decks* names another place for videos, pass it
-with `--copy-to`. Add `video='review.mp4'` to `Deck(...)` and rebuild the page, so it links the video under its
-title (`SKILL.md`).
+with `--copy-to`. Add `video='review.mp4'` to `Deck(...)` and rebuild the page, so it shows the video as a player under its
+title, with `review.jpg`, the first shot, as its poster (`SKILL.md`).

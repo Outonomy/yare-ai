@@ -1,6 +1,6 @@
 {
   "name": "yare",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Skills for working with an agent the way you would with a colleague: it shows its work so you can decide, talks things through in turns, builds to the end after your go, and catches you up when you come back.",
   "license": "MIT",
   "homepage": "https://github.com/Outonomy/yare-ai",

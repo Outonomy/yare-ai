@@ -110,8 +110,9 @@ def links(s, deck):
     return ' '.join(out)
 
 
-def review(deck, video=None):
-    """The page. video: the address of the deck's video, linked under the title when given."""
+def review(deck, video=None, poster=None):
+    """The page. video: the address of the deck's video, shown as a player under the title, with a plain link
+    beneath for where the player doesn't play; poster: a still shown before it plays."""
     S = deck['slides']
     groups = []
     for s in S:
@@ -147,7 +148,9 @@ def review(deck, video=None):
     tpl = (HERE / 'review_template.html').read_text()
     return (tpl.replace('{{TITLE}}', e(deck['title'])).replace('{{SUBTITLE}}', e(deck.get('subtitle', '')))
             .replace('{{COUNT}}', str(len(S))).replace('{{HOW}}', HOW[deck.get('answer', 'page')])
-            .replace('{{VIDEO}}', f'<p class="video"><a href="{e(video)}">Watch the narrated video</a></p>' if video else '')
+            .replace('{{VIDEO}}', (f'<div class="video"><video controls preload="none" src="{e(video)}"'
+                                   + (f' poster="{e(poster)}"' if poster else '') + '></video>'
+                                   f'<p><a href="{e(video)}">Open the narrated video</a></p></div>') if video else '')
             .replace('{{STATUS}}', f'<p class="status">{e(deck["status"])}</p>' if deck.get('status') else '')
             .replace('{{TOC}}', toc).replace('{{BODY}}', ''.join(body)))
 
@@ -236,7 +239,7 @@ def main():
     ensure_ignored(d, ['publish/'])
     out = d / 'publish'
     (out / 'p').mkdir(parents=True, exist_ok=True)
-    video, extra = deck.get('video'), []
+    video, extra, poster = deck.get('video'), [], None
     if video and not re.match(r'[a-z][a-z0-9+.-]*://', video, re.I):   # a file beside the deck: published with the page
         v = (d / video).resolve()
         if v.is_file():
@@ -244,11 +247,15 @@ def main():
                     or (out / v.name).stat().st_mtime < v.stat().st_mtime:
                 shutil.copy2(v, out / v.name)
             video, extra = v.name, [v.name]
+            still = v.with_suffix('.jpg')   # video.py writes the first shot beside the video
+            if still.is_file():
+                shutil.copy2(still, out / still.name)
+                poster, extra = still.name, extra + [still.name]
         else:
             print(f'warning: the video {video} is not there yet; the page has no link to it until a build finds it',
                   file=sys.stderr)
             video = None
-    (out / 'index.html').write_text(review(deck, video), encoding='utf-8')
+    (out / 'index.html').write_text(review(deck, video, poster), encoding='utf-8')
     resize = resizer()
     if not resize and any(w > MAX_W for w in widths.values()):
         print(f'warning: no Pillow, sips or ffmpeg to resize with; pictures wider than {MAX_W} px are published at full size',
@@ -256,8 +263,8 @@ def main():
     for src, name in pics:
         fit(d / src, out / name, widths[src], resize)
     files = ['index.html'] + extra + [name for _, name in pics]
-    for old in out.iterdir():   # a video the deck no longer names
-        if old.is_file() and old.suffix.lower() in VIDEO_TYPES and old.name not in files:
+    for old in out.iterdir():   # a video, or its poster, the deck no longer names
+        if old.is_file() and old.suffix.lower() in VIDEO_TYPES + ('.jpg',) and old.name not in files:
             old.unlink()
     for old in (out / 'p').iterdir():   # pictures of slides since renumbered or removed
         if f'p/{old.name}' not in files:
