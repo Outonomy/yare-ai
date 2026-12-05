@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #16181c;
+    font-family: -apple-system, system-ui, Helvetica, Arial, sans-serif; }
+  .layer { position: absolute; overflow: hidden; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    background: #000; }
+  .layer img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .label { position: absolute; color: #fff; font-size: 26px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; padding: 3px 14px; border-radius: 8px; background: #4a4f58; }
+  .label.before { background: #b3362f; } .label.after { background: #1e8f5f; }
+  .item.title, .item.sub { text-align: center; }
+  .item.title { font-size: 104px; font-weight: 700; line-height: 1.15; }
+  .item.sub { font-size: 46px; color: #b9bdc6; }
+  #cap { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; }
+  #cap span { display: inline-block; color: #fff; font-size: 34px; font-weight: 600; background: rgba(255,255,255,.12);
+    border-radius: 12px; padding: 8px 26px; max-width: 1640px; line-height: 1.3; }
+  .mark { position: absolute; border: 5px solid #ffd75e; border-radius: 8px;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 28px rgba(255,215,94,.55); background: rgba(255,215,94,.10); }
+  .item { position: absolute; left: 160px; width: 1600px; color: #fff; font-size: 44px; line-height: 1.3; }
+  .item .k { color: #ffd75e; font-weight: 700; margin-right: 18px; }
+  #badge:empty { display: none; }
+  #badge { position: absolute; left: 48px; top: 36px; color: #e8e9ec; font: 600 28px ui-monospace, Menlo, monospace;
+    background: rgba(255,255,255,.10); border-radius: 10px; padding: 6px 16px; }
+</style>
+<div id="badge"></div>
+<div id="root"></div>
+<div id="cap"><span></span></div>
+<script>
+// A state is {badge, layers: {id: {src, iw, ih, rect:[x,y,w,h], view:[x,y,w,h], label}}, marks: {id: [x,y,w,h]},
+// items: {id: {text, key, y, alpha}}}. draw(a, b, p) shows b, eased in from a. video.py screenshots each step.
+// Layer ids are the picture's path, so a picture on screen in two beats in a row pans and zooms instead of
+// reappearing; the same picture twice in one beat gets a second id. A layer's ldx moves its label right, clear of
+// the badge; video.py works it out, and the sizes here (badge, label, mark padding) are mirrored there.
+const lerp = (x, y, t) => x + (y - x) * t;
+const lerpA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const root = document.getElementById('root');
+const pool = {};
+function el(key, make) { let e = pool[key]; if (!e) { e = pool[key] = make(); root.appendChild(e); } e.dataset.used = '1'; return e; }
+function mk(cls, tag = 'div') { const d = document.createElement(tag); d.className = cls; return d; }
+const OFF_RIGHT = r => [1920 + 40, r[1], r[2], r[3]];
+
+function draw(a, b, p) {
+  const t = ease(p);
+  document.getElementById('badge').textContent = b.badge;
+  const cap = document.getElementById('cap'), cs = cap.firstChild;
+  if ((a.caption || '') === (b.caption || '')) { cs.textContent = b.caption || ''; cap.style.opacity = b.caption ? 1 : 0; }
+  else if (t < .5) { cs.textContent = a.caption || ''; cap.style.opacity = a.caption ? 1 - 2 * t : 0; }
+  else { cs.textContent = b.caption || ''; cap.style.opacity = b.caption ? 2 * t - 1 : 0; }
+  for (const e of Object.values(pool)) e.dataset.used = '';
+  const ids = new Set([...Object.keys(a.layers || {}), ...Object.keys(b.layers || {})]);
+  for (const id of ids) {
+    const A = (a.layers || {})[id], B = (b.layers || {})[id];
+    let rect, view, alpha = 1, L = B || A;
+    if (A && B) { rect = lerpA(A.rect, B.rect, t); view = lerpA(A.view, B.view, t); }
+    else if (B) { rect = lerpA(OFF_RIGHT(B.rect), B.rect, t); view = B.view; if (!Object.keys(a.layers || {}).length) { rect = B.rect; alpha = t; } }
+    else { rect = A.rect; view = A.view; alpha = 1 - Math.min(1, t * 2); }
+    if (alpha <= 0) continue;
+    const d = el('L' + id, () => { const x = mk('layer'); x.appendChild(document.createElement('img')); return x; });
+    Object.assign(d.style, { left: rect[0] + 'px', top: rect[1] + 'px', width: rect[2] + 'px', height: rect[3] + 'px', opacity: alpha });
+    const img = d.firstChild; if (img.getAttribute('src') !== L.src) img.src = L.src;
+    const s = rect[2] / view[2];
+    Object.assign(img.style, { width: L.iw + 'px', height: L.ih + 'px',
+      transform: `translate(${-view[0] * s}px, ${-view[1] * s}px) scale(${s})` });
+    if (L.label) {
+      const lab = el('T' + id, () => mk('label')); lab.textContent = L.label; lab.className = 'label ' + L.label.toLowerCase();
+      Object.assign(lab.style, { left: (rect[0] + (L.ldx || 0)) + 'px', top: (rect[1] - 52) + 'px', opacity: Math.min(alpha, B && B.label ? (A && A.label === B.label ? 1 : t) : 1 - t) });
+    }
+  }
+  const mids = new Set([...Object.keys(a.marks || {}), ...Object.keys(b.marks || {})]);
+  for (const id of mids) {
+    const A = (a.marks || {})[id], B = (b.marks || {})[id];
+    let r, alpha;
+    if (A && B) { r = lerpA(A, B, t); alpha = 1; }
+    else if (B) { r = B; alpha = Math.max(0, (p - .55) / .45); }
+    else { r = A; alpha = 1 - Math.min(1, p * 3); }
+    if (alpha <= 0) continue;
+    const pad = 10 + 30 * (1 - alpha) * (B && !A ? 1 : 0);
+    const m = el('M' + id, () => mk('mark'));
+    Object.assign(m.style, { left: (r[0] - pad) + 'px', top: (r[1] - pad) + 'px', width: (r[2] + 2 * pad) + 'px',
+      height: (r[3] + 2 * pad) + 'px', opacity: alpha });
+  }
+  const iids = new Set([...Object.keys(a.items || {}), ...Object.keys(b.items || {})]);
+  for (const id of iids) {
+    const A = (a.items || {})[id], B = (b.items || {})[id], I = B || A;
+    const alpha = A && B ? lerp(A.alpha, B.alpha, t) : B ? B.alpha * t : A.alpha * (1 - t);
+    const y = A && B ? lerp(A.y, B.y, t) : I.y;
+    const d = el('I' + id, () => mk('item')); d.className = 'item ' + (I.cls || '');
+    d.replaceChildren();                               // text, never markup: a title may hold < or &
+    if (I.key) { const k = mk('k', 'span'); k.textContent = I.key; d.appendChild(k); }
+    d.appendChild(document.createTextNode(I.text));
+    Object.assign(d.style, { top: y + 'px', opacity: alpha });
+  }
+  for (const e of Object.values(pool)) e.style.display = e.dataset.used ? '' : 'none';
+  return Promise.all([...document.images].filter(i => i.dataset && !i.complete).map(i => i.decode().catch(() => 0)));
+}
+window.draw = draw;
+</script>

@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Split review notes (a voice-note transcript or typed text) into one row per slide mentioned.
+
+  notes.py <deck dir> <notes.txt>      appends rows to <deck dir>/review-comments.md; a row already there is not added again
+
+A new row starts at each "slide 14", "slide 14b", "slide 14.1", or "at 3:20" (a time in the video, mapped to its
+slide through the timing.json video.py writes); and at a line that begins with a slide number and ":", ")", a dash
+("12: …", "12b - …", "14.1) …", also "#12", "s12"), or with a time ("3:20 …"). A line starting "12." is left
+alone, since that is usually a numbered list. Text before the first mention is a "General" row. The Handling
+column is left blank, to fill in once each comment is understood. The trigger words are English.
+"""
+import json
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build import number  # noqa: E402
+
+if len(sys.argv) != 3:
+    sys.exit(__doc__)
+d, notes = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
+for f in (d / 'deck.json', notes):
+    if not f.exists():
+        sys.exit(f'error: {f} not found')
+deck = json.loads((d / 'deck.json').read_text())
+titles = {str(s['n']): s['title'] for s in number(deck['slides'], deck.get('used', []))}
+tf = d / 'timing.json'
+starts = sorted((t, n) for n, t in json.loads(tf.read_text()).items()) if tf.exists() else []
+
+
+def at(m, s):
+    t = int(m) * 60 + int(s)
+    hit = [n for start, n in starts if start <= t + 0.5]
+    return hit[-1] if hit else None
+
+
+raw = notes.read_text()
+# Notes typed fast start a line with the slide alone: "12: …", "12b - …", "14.1) …", "#12 …", "s12: …", or a time,
+# "3:20 …". Each is rewritten as "slide 12 …" or "at 3:20 …" so one pattern below splits them all.
+raw = re.sub(r'(?mi)^[ \t>*•-]*(\d{1,2}[:.]\d\d)\b', r'at \1', raw)
+raw = re.sub(r'(?mi)^[ \t>*•-]*(?:[#sp](\d+(?:\.\d+)?[a-z]?)\b\s*(?:[:)–—]|-(?=\s))?'
+             r'|(\d+(?:\.\d+)?[a-z]?)\s*(?:[:)–—]|-(?=\s)))\s*', lambda m: f'slide {m.group(1) or m.group(2)} ', raw)
+text = re.sub(r'\s+', ' ', raw).strip()
+clean = lambda c: re.sub(r'[\s,.;]*\b(and|also|then|so|okay|ok)[\s,.;]*$', '', c.strip(' ,.;:)-–—'), flags=re.I).strip(' ,.;:)-–—')
+pat = re.compile(r'\b(?:on |in )?slides? (\d+(?:\.\d+)?[a-z]?)\b|\bat (\d{1,2})[:.](\d\d)\b', re.I)
+rows, cur, last = [], 'General', 0
+for m in pat.finditer(text):
+    chunk = clean(text[last:m.start()])
+    if chunk:
+        rows.append((cur, chunk))
+    cur = m.group(1) or at(m.group(2), m.group(3)) or f'at {m.group(2)}:{m.group(3)}'
+    last = m.end()
+tail = clean(text[last:])
+if tail:
+    rows.append((cur, tail))
+
+out = d / 'review-comments.md'
+new = not out.exists()
+have = '' if new else out.read_text()
+added = 0
+with out.open('a') as f:
+    if new:
+        f.write(f'# {deck["title"]} — review comments\n\n| Slide | Comment | Handling |\n|---|---|---|\n')
+    for n, c in rows:
+        base = re.match(r'[\d.]+', n)
+        label = f'{n} {titles[base.group(0)]}' if base and base.group(0) in titles else n
+        row = f'| {label} | {c.replace("|", "/")} |'
+        if row in have:           # the same notes read a second time: their rows are there already
+            continue
+        f.write(row + ' |\n')
+        added += 1
+skipped = len(rows) - added
+print(f'{added} rows → {out}' + (f' ({skipped} already there, left as they were)' if skipped else ''))

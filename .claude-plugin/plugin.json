@@ -1,0 +1,27 @@
+{
+  "name": "yare",
+  "version": "0.1.0",
+  "description": "Skills for working with an agent the way you would with a colleague: it shows its work so you can decide, talks things through in turns, builds to the end after your go, and catches you up when you come back.",
+  "license": "MIT",
+  "homepage": "https://github.com/Outonomy/yare-ai",
+  "repository": "https://github.com/Outonomy/yare-ai",
+  "author": {
+    "name": "Outonomy"
+  },
+  "userConfig": {
+    "away_minutes": {
+      "type": "number",
+      "title": "Away after (minutes)",
+      "description": "How long since your last message in a session counts as being away, so the session writes for someone coming back.",
+      "default": 30,
+      "min": 1
+    },
+    "skill_check_minutes": {
+      "type": "number",
+      "title": "Skill change check (minutes)",
+      "description": "How often at most, in one session, to check whether a skill it loaded has changed on disk. 0 checks at every message.",
+      "default": 15,
+      "min": 0
+    }
+  }
+}
