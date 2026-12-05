@@ -273,7 +273,7 @@ python3 "$S/notes.py" <deck dir> <notes.txt>
 Appends a row to `<deck>/review-comments.md` for each part of the notes: a new row starts at "slide 14", "slide 14b",
 "slide 14.1", or "at 3:20" (a time in the video, mapped to its slide through `timing.json`), and at a line that
 begins with a slide number and ":", ")" or a dash ("12: …", "12b - …", "14.1) …", also "#12", "s12") or with a time
-("3:20 …"). A line starting "12." is left alone, being usually a numbered list. Text before the first mention is a
+("3:20 …"). A list marker at a line's start is dropped first: a bullet, a number with a dot ("1. Slide 4: …"), or with a bracket before a slide reference ("2) On 7b …"); so "4: …", "4) …" and "8b …" name slides, and "3. …" with no slide joins the row before. Text before the first mention is a
 "General" row, and so is a sentence for everything not named ("The rest is fine.", "Everything else looks good."),
 wherever it comes, rather than joining the last slide's row. A row already in the table is skipped, so running it twice on the same notes is safe. The Handling
 column is left empty. The trigger words are English.

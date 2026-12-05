@@ -5,8 +5,9 @@
 
 A new row starts at each "slide 14", "slide 14b", "slide 14.1", or "at 3:20" (a time in the video, mapped to its
 slide through the timing.json video.py writes); and at a line that begins with a slide number and ":", ")", a dash
-("12: …", "12b - …", "14.1) …", also "#12", "s12"), or with a time ("3:20 …"). A line starting "12." is left
-alone, since that is usually a numbered list. Text before the first mention is a "General" row, and so is a sentence
+("12: …", "12b - …", "14.1) …", "8b …", also "#12", "s12", "On 7b"), or with a time ("3:20 …"). A list marker
+at a line's start is dropped first: a bullet, a number with a dot ("1. Slide 4: …"), or a number with a bracket
+before a slide reference ("2) On 7b …"). Text before the first mention is a "General" row, and so is a sentence
 for everything not named ("The rest is fine.", "Everything else looks good."), wherever it comes. The Handling column
 is left blank, to fill in once each comment is understood. The trigger words are English.
 """
@@ -38,6 +39,14 @@ def at(m, s):
 
 
 raw = notes.read_text()
+# A list marker at the start of a line is dropped first: a bullet ("-", "*", "•", ">"), and a plain number with a dot
+# ("1. Slide 4: …", "3. the colours"), or with a bracket when a slide reference follows it ("2) On 7b …"). What is
+# left is read as below, so "4: …", "4) …", "8b …" and "14.1) …" still name a slide: a slide is a number with ":", a
+# dash, a letter or a decimal part, or a bracket with no slide named after it.
+SLIDE_NEXT = r'(?=(?:on |in )?(?:slides? |#|s(?=\d))?\d+(?:\.\d+)?[a-z]?\b\s*(?:[:)–—-]|\s)|(?:on|in|slides?) \d)'
+raw = re.sub(r'(?mi)^[ \t]*(?:[-*•>][ \t]+|\d{1,2}\.[ \t]+|\d{1,2}\)[ \t]+' + SLIDE_NEXT + ')', '', raw)
+raw = re.sub(r'(?mi)^(?:on|in) (?=\d+(?:\.\d+)?[a-z]?\b)', '', raw)          # "On 7b, …" at a line's start
+raw = re.sub(r'(?mi)^(\d+(?:\.\d+)?[a-z])(?=\s)', r'\1:', raw)                # "8b the box …": a lettered item
 # Notes typed fast start a line with the slide alone: "12: …", "12b - …", "14.1) …", "#12 …", "s12: …", or a time,
 # "3:20 …". Each is rewritten as "slide 12 …" or "at 3:20 …" so one pattern below splits them all.
 raw = re.sub(r'(?mi)^[ \t>*•-]*(\d{1,2}[:.]\d\d)\b', r'at \1', raw)

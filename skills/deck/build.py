@@ -67,6 +67,16 @@ def number(slides, used=()):
     return slides
 
 
+def example(S):
+    """The header's example of naming a slide, from this deck: the first slide with lettered items and its first
+    item ("2 or 2a"), else the first slide."""
+    for s in S:
+        lettered = [l for _, l, _ in items(s) if l]
+        if lettered:
+            return f'<code>{s["n"]}</code> or <code>{s["n"]}{lettered[0]}</code>'
+    return f'<code>{S[0]["n"]}</code>' if S else 'its number'
+
+
 def span(ss):
     """A section's slide numbers: "7" for one slide, "7–9" for several."""
     a, b = ss[0]['n'], ss[-1]['n']
@@ -147,7 +157,7 @@ def review(deck, video=None, poster=None):
         body.append('</section>')
     tpl = (HERE / 'review_template.html').read_text()
     return (tpl.replace('{{TITLE}}', e(deck['title'])).replace('{{SUBTITLE}}', e(deck.get('subtitle', '')))
-            .replace('{{COUNT}}', str(len(S))).replace('{{HOW}}', HOW[deck.get('answer', 'page')])
+            .replace('{{COUNT}}', f'{len(S)} slide' + ('' if len(S) == 1 else 's')).replace('{{EG}}', example(S)).replace('{{HOW}}', HOW[deck.get('answer', 'page')])
             .replace('{{VIDEO}}', (f'<div class="video"><video controls preload="none" src="{e(video)}"'
                                    + (f' poster="{e(poster)}"' if poster else '') + '></video>'
                                    f'<p><a href="{e(video)}">Open the narrated video</a></p></div>') if video else '')

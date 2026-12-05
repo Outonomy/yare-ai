@@ -124,7 +124,7 @@ class Layout(unittest.TestCase):
                                capture_output=True)
             rows = [l for l in (d / 'review-comments.md').read_text().splitlines() if l.startswith('| ') and '---' not in l][1:]
             self.assertEqual([r.split(' | ')[0] for r in rows], ['| 5 Settle up', '| 12 Calls', '| 1 Opening'])
-            self.assertIn('1. a list item', rows[2])
+            self.assertIn('typo a list item', rows[2])   # a list marker is dropped; the line joins the row before
 
     def test_notes_a_closing_line_is_general(self):
         import subprocess
@@ -132,12 +132,19 @@ class Layout(unittest.TestCase):
             'at 1:40 the message reads well.\nThe rest is fine.\n': [('6', 'the message reads well'), ('General', 'The rest is fine')],
             'slide 5 drop it. Everything else looks good': [('5', 'drop it'), ('General', 'Everything else looks good')],
             '12: the rest of the list is too long': [('12', 'the rest of the list is too long')],
+            # a numbered list of comments, as the owner typed it in the smoke run
+            '1. Slide 5: yes, stopping ends future months only.\n2. On 7b the label is wrong.\n3. Slide 12: keep it.'
+            '\nThe rest is fine.\n': [('5', 'yes, stopping ends future months only'), ('7b', 'the label is wrong'),
+                                       ('12', 'keep it'), ('General', 'The rest is fine')],
+            # a slide named at a line's start is not a list marker
+            '6: a comma and two digits is a decimal point\n5b the box is too big\n12) fine':
+                [('6', 'a comma and two digits is a decimal point'), ('5b', 'the box is too big'), ('12', 'fine')],
         }
         for notes, want in cases.items():
             with tempfile.TemporaryDirectory() as t:
                 d = pathlib.Path(t)
                 (d / 'deck.json').write_text(json.dumps({'title': 'Tally', 'slides': [
-                    {'title': 'A', 'n': 5}, {'title': 'B', 'n': 6}, {'title': 'C', 'n': 12}]}))
+                    {'title': 'A', 'n': 5}, {'title': 'B', 'n': 6}, {'title': 'D', 'n': 7}, {'title': 'C', 'n': 12}]}))
                 (d / 'timing.json').write_text(json.dumps({'5': 0, '6': 90, '12': 200}))
                 (d / 'n.txt').write_text(notes)
                 subprocess.run([sys.executable, str(SKILL / 'notes.py'), str(d), str(d / 'n.txt')], check=True,
@@ -166,6 +173,8 @@ class Layout(unittest.TestCase):
             self.assertIn('<a href="review.mp4">', page)
             self.assertNotIn('poster=', page)
             self.assertIn('takes no comments', page)
+            self.assertIn('1 slide.', page)
+            self.assertIn('so <code>1</code> names it', page)   # the header's example is a slide this deck has
             self.assertIn('review.mp4', out['files'])
             self.assertTrue((d / 'publish/review.mp4').exists())
             (d / 'review.jpg').write_bytes(b'a still')   # video.py's first shot, beside the video
